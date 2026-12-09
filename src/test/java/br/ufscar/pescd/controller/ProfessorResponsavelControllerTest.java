@@ -48,6 +48,7 @@ import static org.mockito.Mockito.when;
 
 class ProfessorResponsavelControllerTest {
 
+
     private static final Long ID_OFERTA = 1L;
     private static final Long ID_ALUNO = 3L;
     private static final String DASHBOARD = "redirect:/professor/responsavel/dashboard";

@@ -54,6 +54,7 @@ class ProfessorResponsavelServiceTest {
     private static final Long ID_OFERTA = 1L;
     private static final Long ID_ALUNO = 3L;
 
+
     private OfferRepository offerRepository;
     private OfferStudentRepository offerStudentRepository;
     private WorkPlanRepository workPlanRepository;
