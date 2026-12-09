@@ -71,6 +71,14 @@ class BugsServiceTest {
         professor.setRole(UserRole.PROFESSOR);
     }
 
+
+    /*
+    BUG-02 (S.01 RN-2) — Criação de oferta com data de fim igual ou anterior à de início:
+    A regra de negócio que exige que a data de término seja posterior à data de início estava restrita ao controller web e ao metodo createOfferForApi,
+         deixando o metodo principal SecretaryOfferService.createOffer desprotegido caso fosse chamado diretamente.
+         A correção centralizou a verificação no início de SecretaryOfferService.createOffer,
+          lançando IllegalArgumentException sempre que endDate não for posterior a startDate (impedindo a persistência no
+          banco) e removendo a validação duplicada em createOfferForApi. */                                                                                                                                                                                                             lançando IllegalArgumentException sempre que endDate não for posterior a startDate (impedindo a persistência no banco) e removendo a validação duplicada em createOfferForApi.*/
     @ParameterizedTest
     @ValueSource(longs = {0, -1})
     @DisplayName("BUG-02 / S.01 RN-2: o service não pode criar oferta com data de fim igual ou anterior à de início")

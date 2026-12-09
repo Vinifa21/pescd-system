@@ -136,11 +136,6 @@ public class SecretaryOfferService {
 
     @Transactional
     public OfferSummaryResponse createOfferForApi(OfferForm form, String creatorUsername) {
-        if (form.getStartDate() != null
-                && form.getEndDate() != null
-                && !form.getEndDate().isAfter(form.getStartDate())) {
-            throw new IllegalArgumentException("A data de fim deve ser depois da data de início.");
-        }
         return offerApiMapper.toOfferSummary(createOffer(form, creatorUsername));
     }
 
@@ -158,6 +153,12 @@ public class SecretaryOfferService {
 
     @Transactional
     public Offer createOffer(OfferForm form, String creatorUsername) {
+        if (form.getStartDate() != null
+                && form.getEndDate() != null
+                && !form.getEndDate().isAfter(form.getStartDate())) {
+            throw new IllegalArgumentException("A data de fim deve ser depois da data de início.");
+        }
+
         User professor = userRepository.findById(form.getResponsibleProfessorId())
                 .filter(user -> user.getRole() == UserRole.PROFESSOR)
                 .orElseThrow(() -> new IllegalArgumentException("Professor responsável inválido."));

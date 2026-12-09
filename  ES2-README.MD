@@ -5,7 +5,9 @@
 * #C
 * #D
 * #E
-* # H
+* #H
+* #M
+* #Q(BUG-02 BugsServiceTest)
 ## Pedro Leal
 * #G
 
