@@ -30,6 +30,12 @@
 		<java.version>17</java.version>
 		<excludedTestGroups>bug</excludedTestGroups>
 
+		<!-- SOnarQube-->
+		<sonar.projectKey>Vinifa21_pescd-system</sonar.projectKey>
+		<sonar.projectName>PESCD</sonar.projectName>
+		<sonar.organization>Vinifa21</sonar.organization>
+		<sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+
 	</properties>
 	<dependencies>
 
@@ -166,6 +172,15 @@
 					<excludedGroups>${excludedTestGroups}</excludedGroups>
 				</configuration>
 			</plugin>
+
+			<!-- SonarQube-->
+			<plugin>
+				<groupId>org.sonarsource.scanner.maven</groupId>
+				<artifactId>sonar-maven-plugin</artifactId>
+				<version>5.1.0.4751</version>
+			</plugin>
+
+
 
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
