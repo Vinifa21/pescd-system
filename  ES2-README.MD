@@ -16,7 +16,9 @@
   passa a ser feita em um só lugar, reduzindo o risco de os dois comportamentos divergirem.
   Garantias: o comportamento externo não muda e os testes de download existentes passam sem alteração, ademais
   a cobertura não diminui e a pipeline continua bem.
-* 
+
+* #O (login.html)  Adição de IDs no forms, para garantir acessibilidade WCAG
+ no SonarQube a descrição do warning era: "Add an 'id' attribute to this input field and associate it with a label"
 ## Pedro Leal
 * #G
 
