@@ -163,11 +163,7 @@ public class ProfessorResponsavelService {
 
         OfferStudent os = getEnrollmentForResponsavel(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.RELATORIO_APROVADO_SUPERVISOR) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                            + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.RELATORIO_APROVADO_SUPERVISOR);
 
         Report report = getReport(os);
         report.setResponsavelParecer(form.getParecer());
@@ -250,11 +246,7 @@ public class ProfessorResponsavelService {
         List<OfferStudent> students =
                 offerStudentRepository.findByOffer(offer);
 
-        boolean allFinished = students.stream()
-                .allMatch(s ->
-                        s.getStatus() == StudentOfferStatus.CONCLUIDO_RESPONSAVEL);
-
-        if (!allFinished) {
+        if (!canRequestClosure(students)) {
             throw new IllegalArgumentException(
                     "Todos os alunos devem estar concluídos antes do encerramento."
             );
@@ -283,11 +275,7 @@ public class ProfessorResponsavelService {
 
         OfferStudent os = getEnrollmentForResponsavel(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.DOCUMENTACAO_ENVIADA) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                            + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.DOCUMENTACAO_ENVIADA);
 
         Documentation doc = getDocumentation(os);
         doc.setResponsavelParecer(form.getParecer());
@@ -370,6 +358,19 @@ public class ProfessorResponsavelService {
         }
 
         return offer;
+    }
+
+    // issue #P
+    /**
+     * Garante que a inscrição está no status exigido pela ação; caso contrário,
+     * informa ao usuário o status atual (PR.01 PC-2 e PR.02 PC-2).
+     */
+    private void requireStatus(OfferStudent os, StudentOfferStatus expected) {
+        if (os.getStatus() != expected) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                            + os.getStatus().getDisplayName() + "\".");
+        }
     }
 
     private boolean canRequestClosure(List<OfferStudent> students) {
