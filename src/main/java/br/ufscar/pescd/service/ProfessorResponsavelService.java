@@ -17,6 +17,8 @@ import br.ufscar.pescd.repository.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import br.ufscar.pescd.dto.ApprovePlanFormDTO;
+
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -72,7 +74,7 @@ public class ProfessorResponsavelService {
                         dto -> dto.getOffer().getSemester(),
                         Comparator.reverseOrder()
                 ))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -164,7 +166,7 @@ public class ProfessorResponsavelService {
         if (os.getStatus() != StudentOfferStatus.RELATORIO_APROVADO_SUPERVISOR) {
             throw new IllegalArgumentException(
                     "Ação indisponível: o status atual é \""
-                    + os.getStatus().getDisplayName() + "\".");
+                            + os.getStatus().getDisplayName() + "\".");
         }
 
         Report report = getReport(os);
@@ -284,7 +286,7 @@ public class ProfessorResponsavelService {
         if (os.getStatus() != StudentOfferStatus.DOCUMENTACAO_ENVIADA) {
             throw new IllegalArgumentException(
                     "Ação indisponível: o status atual é \""
-                    + os.getStatus().getDisplayName() + "\".");
+                            + os.getStatus().getDisplayName() + "\".");
         }
 
         Documentation doc = getDocumentation(os);
@@ -308,6 +310,41 @@ public class ProfessorResponsavelService {
         analyzeDocumentation(offerId, studentId, professor, form);
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForResponsavel(offerId, studentId, professor));
     }
+
+    // issue #O
+    @Transactional
+    public void returnDocumentation(Long offerId, Long studentId, User professor, String parecer) {
+
+        OfferStudent os = getEnrollmentForResponsavel(offerId, studentId, professor);
+
+        if (os.getStatus() != StudentOfferStatus.DOCUMENTACAO_ENVIADA) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                            + os.getStatus().getDisplayName() + "\".");
+        }
+
+        Documentation doc = getDocumentation(os);
+        doc.setResponsavelParecer(parecer);
+        doc.setResponsavelFrequencia(null);
+        doc.setResponsavelNota(null);
+        doc.setResponsavelApprovedAt(null);
+        documentationRepository.save(doc);
+
+        changeStatus(os, StudentOfferStatus.NAO_ENVIADO,
+                "Documentação devolvida pelo professor responsável: " + parecer);
+    }
+
+    @Transactional
+    public OfferStudentSummaryResponse returnDocumentationForApi(
+            Long offerId,
+            Long studentId,
+            User professor,
+            ApprovePlanFormDTO form
+    ) {
+        returnDocumentation(offerId, studentId, professor, form.getParecer());
+        return offerApiMapper.toOfferStudentSummary(getEnrollmentForResponsavel(offerId, studentId, professor));
+    }
+
 
     // -------------------------------------------------------------------------
     // Utilitário — log de status
