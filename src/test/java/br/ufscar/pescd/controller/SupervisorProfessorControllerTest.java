@@ -175,6 +175,41 @@ class SupervisorProfessorControllerTest {
         assertArrayEquals(new byte[]{1, 2}, resposta.getBody());
     }
 
+    @Test
+    @DisplayName("Mud2 / PS.02: parecer obrigatório ao reprovar; formulário inválido volta para a tela sem reprovar")
+    void rejectPlan1_errosDeValidacao() {
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+        result.rejectValue("parecer", "NotBlank", "O parecer é obrigatório.");
+        WorkPlan plano = new WorkPlan();
+        when(service.getWorkPlan(inscricao)).thenReturn(plano);
+
+        String view = controller.rejectPlan(ID_OFERTA, ID_ALUNO, form, result, model, authentication,
+                redirectAttributes);
+
+        assertEquals("professor/supervisor/approve-plan", view);
+        assertSame(inscricao, model.asMap().get("offerStudent"));
+        assertSame(plano, model.asMap().get("workPlan"));
+        verify(service, never()).rejectPlan(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Mud2 / PS.02: reprovação com sucesso volta ao painel com mensagem")
+    void rejectPlan2_sucesso() {
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Ajustar cronograma");
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+
+        String view = controller.rejectPlan(ID_OFERTA, ID_ALUNO, form, result, model, authentication,
+                redirectAttributes);
+
+        assertEquals(DASHBOARD, view);
+        verify(service).rejectPlan(ID_OFERTA, ID_ALUNO, professor, "Ajustar cronograma");
+        verify(redirectAttributes).addFlashAttribute("successMessage",
+                "Plano de trabalho reprovado. O envio foi reaberto para o aluno.");
+    }
+
+
     // ------------------------------------------------------------------
     // PS.03 - aprovar relatório
     // ------------------------------------------------------------------

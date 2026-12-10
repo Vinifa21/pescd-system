@@ -159,7 +159,12 @@ public class StudentOfferService {
         workPlan.setContentType(form.getFile().getContentType());
         workPlan.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
                 form.getFile().getContentType()));
+
+        workPlan.setSupervisorParecer(null);
+        workPlan.setSupervisorApprovedAt(null);
+
         workPlanRepository.save(workPlan);
+
 
         enrollment.setSupervisor(supervisor);
         changeStatus(enrollment, StudentOfferStatus.PLANO_ENVIADO, "Plano de trabalho enviado");

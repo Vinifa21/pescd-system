@@ -42,6 +42,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class SupervisorProfessorServiceTest {
 
@@ -313,6 +314,63 @@ class SupervisorProfessorServiceTest {
         assertSame(resumo, service.approvePlanForApi(ID_OFERTA, ID_ALUNO, supervisor, form));
         assertEquals("Plano adequado", plano.getSupervisorParecer());
     }
+
+    @Test
+    @DisplayName("Mud2 / PS.02: ao reprovar plano, grava parecer, limpa aprovação, volta status para NAO_ENVIADO e registra log")
+    void rejectPlan1_sucesso() {
+        plano.setSupervisorApprovedAt(java.time.LocalDateTime.now());
+
+        service.rejectPlan(ID_OFERTA, ID_ALUNO, supervisor, "Ajustar cronograma");
+
+        assertEquals("Ajustar cronograma", plano.getSupervisorParecer());
+        assertNull(plano.getSupervisorApprovedAt());
+        verify(workPlanRepository).save(plano);
+
+        ArgumentCaptor<StatusChangeLog> logCaptor = ArgumentCaptor.forClass(StatusChangeLog.class);
+        verify(statusChangeLogRepository).save(logCaptor.capture());
+        assertEquals(StudentOfferStatus.PLANO_ENVIADO, logCaptor.getValue().getPreviousStatus());
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, logCaptor.getValue().getNewStatus());
+        assertTrue(logCaptor.getValue().getDescription().contains("Ajustar cronograma"));
+
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, inscricao.getStatus());
+        verify(offerStudentRepository).save(inscricao);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StudentOfferStatus.class, names = "PLANO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("Mud2 / PS.02: só reprova plano quando o status é 'plano enviado'")
+    void rejectPlan2_statusInvalido(StudentOfferStatus status) {
+        inscricao.setStatus(status);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.rejectPlan(ID_OFERTA, ID_ALUNO, supervisor, "Ajustar cronograma");
+        });
+        assertTrue(ex.getMessage().contains(status.getDisplayName()));
+        verify(workPlanRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Mud2 / RNG-1: outro professor não reprova o plano")
+    void rejectPlan3_outroProfessor() {
+        assertThrows(AccessDeniedException.class, () -> {
+            service.rejectPlan(ID_OFERTA, ID_ALUNO, outroProfessor, "Ajustar");
+        });
+        verify(workPlanRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectPlanForApi1() {
+        OfferStudentSummaryResponse resumo = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(inscricao)).thenReturn(resumo);
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Falta detalhamento");
+
+        assertSame(resumo, service.rejectPlanForApi(ID_OFERTA, ID_ALUNO, supervisor, form));
+        assertEquals("Falta detalhamento", plano.getSupervisorParecer());
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, inscricao.getStatus());
+    }
+
 
     // ------------------------------------------------------------------
     // PS.03 - aprovar relatório

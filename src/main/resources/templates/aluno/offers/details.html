@@ -150,6 +150,11 @@
             <span th:text="${enrollment.supervisor != null ? enrollment.supervisor.fullName : '-'}"></span></p>
         <p><a class="secondary" th:href="@{/aluno/ofertas/{id}/plano/arquivo(id=${enrollment.id})}"
               target="_blank" th:text="#{studentOfferDetails.openPlanPdf}">Abrir PDF do plano</a></p>
+        <p th:if="${workPlan.supervisorParecer != null and !#strings.isEmpty(workPlan.supervisorParecer)}">
+            <strong th:text="#{studentOfferDetails.label.supervisorParecer}">Parecer do supervisor:</strong>
+            <span th:text="${workPlan.supervisorParecer}"></span>
+        </p>
+
     </div>
 
     <div class="card" th:if="${documentation != null}">

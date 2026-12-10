@@ -498,6 +498,22 @@ class StudentOfferServiceTest {
         assertEquals(StudentOfferStatus.PLANO_ENVIADO, inscricao.getStatus());
     }
 
+    @Test
+    void submitWorkPlan17_reenvioAposReprovacaoLimpaParecerAnterior() throws IOException {
+        WorkPlan existente = new WorkPlan();
+        existente.setFileFid("fid-reprovado");
+        existente.setSupervisorParecer("Ajustar cronograma");
+        when(workPlanRepository.findByOfferStudent(inscricao)).thenReturn(Optional.of(existente));
+
+        service.submitWorkPlan(ID_INSCRICAO, "aluno", formPlano(pdfValido()));
+
+        verify(storageService).delete("fid-reprovado");
+        assertNull(existente.getSupervisorParecer());
+        assertNull(existente.getSupervisorApprovedAt());
+        assertEquals(StudentOfferStatus.PLANO_ENVIADO, inscricao.getStatus());
+    }
+
+
     // ------------------------------------------------------------------
     // AL.03 - submitDocumentation
     // ------------------------------------------------------------------

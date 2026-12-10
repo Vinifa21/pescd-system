@@ -139,6 +139,38 @@ public class SupervisorProfessorService {
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 
+    @Transactional
+    public void rejectPlan(Long offerId, Long studentId, User professor, String parecer) {
+
+        OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
+
+        if (os.getStatus() != StudentOfferStatus.PLANO_ENVIADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                            + os.getStatus().getDisplayName() + "\".");
+        }
+
+        WorkPlan plan = getWorkPlan(os);
+        plan.setSupervisorParecer(parecer);
+        plan.setSupervisorApprovedAt(null);
+        workPlanRepository.save(plan);
+
+        changeStatus(os, StudentOfferStatus.NAO_ENVIADO,
+                "Plano de trabalho reprovado pelo professor supervisor: " + parecer);
+    }
+
+    @Transactional
+    public OfferStudentSummaryResponse rejectPlanForApi(
+            Long offerId,
+            Long studentId,
+            User professor,
+            ApprovePlanFormDTO form
+    ) {
+        rejectPlan(offerId, studentId, professor, form.getParecer());
+        return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
+    }
+
+
     // -------------------------------------------------------------------------
     // PS.03 — Aprovar Relatório
     // -------------------------------------------------------------------------

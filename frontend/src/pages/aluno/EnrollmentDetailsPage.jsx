@@ -65,12 +65,17 @@ export default function EnrollmentDetailsPage() {
             <dt>Supervisor</dt><dd>{enrollment.supervisor?.fullName || '—'}</dd>
             <dt>Enviado em</dt><dd>{formatDateTime(workPlan.submittedAt)}</dd>
             <dt>Arquivo</dt><dd>{workPlan.fileName}</dd>
-            {workPlan.supervisorApprovedAt && (
-              <>
-                <dt>Parecer supervisor</dt><dd>{workPlan.supervisorParecer}</dd>
-                <dt>Aprovado em</dt><dd>{formatDateTime(workPlan.supervisorApprovedAt)}</dd>
-              </>
-            )}
+              {workPlan.supervisorParecer && (
+                  <>
+                      <dt>Parecer supervisor</dt><dd>{workPlan.supervisorParecer}</dd>
+                  </>
+              )}
+              {workPlan.supervisorApprovedAt && (
+                  <>
+                      <dt>Aprovado em</dt><dd>{formatDateTime(workPlan.supervisorApprovedAt)}</dd>
+                  </>
+              )}
+
           </dl>
         )}
       </FileCard>

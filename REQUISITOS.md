@@ -159,6 +159,7 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **RN-2** | O professor supervisor deve ser selecionado da lista de professores no BD. |
 | **RN-3** | O arquivo com o plano deve ser um pdf com no máximo 5mb.  |
 | **RN-4** | O envio com sucesso deve mudar o status do aluno para “plano enviado”.  |
+| **RN-5** | Caso um plano de trabalho anterior tenha sido reprovado pelo professor supervisor, o aluno visualiza o parecer registrado e o sistema permite um novo envio enquanto o status estiver em “não enviado”. |
 
 ## 
 
@@ -210,7 +211,8 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 
 ## 
 
-## **PS.02 \- COMO Professor Supervisor, EU QUERO aprovar o plano de trabalho, PARA o aluno iniciar o estágio.**
+## **PS.02 - COMO Professor Supervisor, EU QUERO aprovar ou reprovar o plano de trabalho, PARA o aluno iniciar o estágio ou corrigir e reenviar o plano.**
+
 
 | Pré-Condições |  |
 | :---: | :---- |
@@ -219,8 +221,9 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **Regras de Negócio** |  |
 | **RN-1** | O sistema deve apresentar um botão de ação “Aprovar Plano”.  |
 | **RN-2** | Ao clicar na ação “Aprovar Plano”, o sistema deve apresentar além do nome do aluno, os dados do plano inseridos na estória **\[AL.02\].** Estes dados são somente para leitura.  |
-| **RN-3** | O formulário tem os seguintes campos: Parecer\* O formulário também contém os botões Aprovar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
-| **RN-4** | Ao aprovar, o status do aluno muda para “plano aprovado”, os dados preenchidos salvos no BD, e o sistema registra o timestamp da operação.  |
+| **RN-3** | O formulário tem os seguintes campos: Parecer\*. O formulário também contém os botões Aprovar, Reprovar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
+| **RN-4** | Ao aprovar, o status do aluno muda para “plano aprovado”, os dados preenchidos são salvos no BD, e o sistema registra o timestamp da operação. |
+| **RN-5** | Ao reprovar, o parecer é salvo no BD, o status do aluno retorna para “não enviado” (reabrindo o envio de um novo plano de trabalho) e o sistema registra o log da mudança de status com o parecer e o timestamp da operação. |
 
 ## 
 
