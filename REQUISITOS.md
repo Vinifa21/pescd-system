@@ -175,6 +175,7 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **RN-1** | O formulário deve conter os seguintes dados: Nome da instituição onde ministrou a disciplina\* Nome da disciplina\* Curso da disciplina\* Carga horária (em horas) da disciplina\* Arquivo com a documentação comprobatória\* |
 | **RN-3** | O arquivo com a documentação comprobatória deve ser um pdf com no máximo 5mb.  |
 | **RN-4** | O envio com sucesso deve mudar o status do aluno para “documentação enviada”.  |
+| **RN-5** | Caso uma documentação anterior tenha sido devolvida pelo professor responsável, o aluno visualiza o parecer registrado e o sistema permite um novo envio enquanto o status estiver em “não enviado”. |
 
 ## 
 
@@ -262,7 +263,8 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 
 ## 
 
-## **PR.02 \- COMO Professor Responsável, EU QUERO analisar a documentação de aulas enviada por um aluno PARA dar andamento a finalização do estágio.**
+## **## **PR.02 - COMO Professor Responsável, EU QUERO analisar ou devolver a documentação de aulas enviada por um aluno, PARA dar andamento à finalização do estágio ou solicitar correções ao aluno.**
+
 
 | Pré-Condições |  |
 | :---: | :---- |
@@ -271,8 +273,9 @@ O Sistema tem como objetivo automatizar o *workflow* para a contabilização de 
 | **Regras de Negócio** |  |
 | **RN-1** | O sistema deve apresentar um botão de ação “Analisar Documentação”.  |
 | **RN-2** | Ao clicar na ação “Analisar Documentação”, o sistema deve apresentar além do nome do aluno, os dados da documentação inseridos na estória **\[AL.03\]** e informações sobre as mudanças de status**.** Estes dados são somente para leitura.  |
-| **RN-3** | O formulário tem os seguintes campos:  Parecer\*  Indicador de frequência\*  (0 a 100%).   Nota\*, das opções A, B, C, D, e E. O formulário também contém os botões Finalizar e Cancelar. O cancelar não faz nada e volta à tela anterior. |
-| **RN-4** | Ao finalizar, o status do aluno muda para “concluído pelo responsável”, os dados preenchidos salvos no BD, e o sistema registra o timestamp da operação.  |
+| **RN-3** | O formulário tem os seguintes campos: Parecer\*, Indicador de frequência\* (0 a 100%, obrigatório na finalização) e Nota\*, das opções A, B, C, D e E (obrigatória na finalização). O formulário também contém os botões Finalizar, Devolver e Cancelar. O cancelar não faz nada e volta à tela anterior. |
+| **RN-4** | Ao finalizar, o status do aluno muda para “concluído pelo responsável”, os dados preenchidos são salvos no BD, e o sistema registra o timestamp da operação. |
+| **RN-5** | Ao devolver, apenas o parecer é obrigatório; o parecer é salvo no BD, o status do aluno retorna para “não enviado” (reabrindo o envio de uma nova documentação) e o sistema registra o log da mudança de status com o parecer e o timestamp da operação. |
 
 ## 
 

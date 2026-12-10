@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.ufscar.pescd.dto.CloseOfferFormDTO;
 import br.ufscar.pescd.entity.Offer;
+import org.springframework.util.StringUtils;
+
 
 import java.util.List;
 
@@ -222,6 +224,38 @@ public class ProfessorResponsavelController {
 
         return "redirect:/professor/responsavel/dashboard";
     }
+
+    @PostMapping("/ofertas/{offerId}/alunos/{studentId}/devolver-documentacao")
+    public String returnDocumentation(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @ModelAttribute("form") AnalyzeDocumentationFormDTO form,
+            BindingResult bindingResult,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        User professor = resolveUser(authentication);
+
+        if (!StringUtils.hasText(form.getParecer())) {
+            bindingResult.rejectValue("parecer", "NotBlank", "O parecer é obrigatório.");
+            OfferStudent os = professorResponsavelService
+                    .getEnrollmentForResponsavel(offerId, studentId, professor);
+            model.addAttribute("offerStudent", os);
+            model.addAttribute("documentation", professorResponsavelService.getDocumentation(os));
+            model.addAttribute("statusLogs", professorResponsavelService.getStatusLogs(os));
+            model.addAttribute("gradeOptions", GradeOption.values());
+            return "professor/responsavel/analyze-documentation";
+        }
+
+        professorResponsavelService.returnDocumentation(offerId, studentId, professor, form.getParecer());
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Documentação devolvida. O envio foi reaberto para o aluno.");
+
+        return "redirect:/professor/responsavel/dashboard";
+    }
+
 
     @GetMapping("/ofertas/{offerId}/encerrar")
     public String closeOfferForm(

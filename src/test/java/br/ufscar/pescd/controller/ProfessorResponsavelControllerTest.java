@@ -287,6 +287,42 @@ class ProfessorResponsavelControllerTest {
         verify(redirectAttributes).addFlashAttribute("successMessage", "Documentação analisada com sucesso.");
     }
 
+    @Test
+    @DisplayName("Mud4 / PR.02: parecer obrigatório ao devolver documentação; volta para a tela sem devolver")
+    void returnDocumentation1_parecerEmBranco() {
+        AnalyzeDocumentationFormDTO form = new AnalyzeDocumentationFormDTO();
+        form.setParecer("   ");
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+        Documentation doc = new Documentation();
+        when(service.getDocumentation(inscricao)).thenReturn(doc);
+
+        String view = controller.returnDocumentation(ID_OFERTA, ID_ALUNO, form, result, model,
+                authentication, redirectAttributes);
+
+        assertEquals("professor/responsavel/analyze-documentation", view);
+        assertTrue(result.hasFieldErrors("parecer"));
+        assertSame(doc, model.asMap().get("documentation"));
+        assertTrue(model.containsAttribute("gradeOptions"));
+        verify(service, never()).returnDocumentation(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Mud4 / PR.02: devolução de documentação com sucesso volta ao painel com mensagem")
+    void returnDocumentation2_sucesso() {
+        AnalyzeDocumentationFormDTO form = new AnalyzeDocumentationFormDTO();
+        form.setParecer("Comprovante ilegível");
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+
+        String view = controller.returnDocumentation(ID_OFERTA, ID_ALUNO, form, result, model,
+                authentication, redirectAttributes);
+
+        assertEquals(DASHBOARD, view);
+        verify(service).returnDocumentation(ID_OFERTA, ID_ALUNO, professor, "Comprovante ilegível");
+        verify(redirectAttributes).addFlashAttribute("successMessage",
+                "Documentação devolvida. O envio foi reaberto para o aluno.");
+    }
+
+
     // ------------------------------------------------------------------
     // PR.03 - encerrar oferta
     // ------------------------------------------------------------------

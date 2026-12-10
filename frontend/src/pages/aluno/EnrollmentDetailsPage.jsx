@@ -85,15 +85,26 @@ export default function EnrollmentDetailsPage() {
         empty={!documentation}
         onDownload={() => openAuthenticatedFile(`${base}/documentacao/arquivo`)}
       >
-        {documentation && (
-          <dl className="detail-grid">
-            <dt>Instituição</dt><dd>{documentation.institutionName}</dd>
-            <dt>Disciplina</dt><dd>{documentation.disciplineName}</dd>
-            <dt>Carga horária</dt><dd>{documentation.workloadHours} h</dd>
-            <dt>Enviado em</dt><dd>{formatDateTime(documentation.submittedAt)}</dd>
-            <dt>Arquivo</dt><dd>{documentation.fileName}</dd>
-          </dl>
-        )}
+          {documentation && (
+              <dl className="detail-grid">
+                  <dt>Instituição</dt><dd>{documentation.institutionName}</dd>
+                  <dt>Disciplina</dt><dd>{documentation.disciplineName}</dd>
+                  <dt>Carga horária</dt><dd>{documentation.workloadHours} h</dd>
+                  <dt>Enviado em</dt><dd>{formatDateTime(documentation.submittedAt)}</dd>
+                  <dt>Arquivo</dt><dd>{documentation.fileName}</dd>
+                  {documentation.responsavelParecer && (
+                      <>
+                          <dt>Parecer responsável</dt><dd>{documentation.responsavelParecer}</dd>
+                      </>
+                  )}
+                  {documentation.responsavelApprovedAt && (
+                      <>
+                          <dt>Aprovado em</dt><dd>{formatDateTime(documentation.responsavelApprovedAt)}</dd>
+                      </>
+                  )}
+              </dl>
+          )}
+
       </FileCard>
 
       <FileCard

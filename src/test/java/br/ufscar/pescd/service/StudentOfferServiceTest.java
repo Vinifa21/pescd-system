@@ -590,6 +590,24 @@ class StudentOfferServiceTest {
         assertEquals(StudentOfferStatus.DOCUMENTACAO_ENVIADA, inscricao.getStatus());
     }
 
+    @Test
+    void submitDocumentation6_reenvioAposDevolucaoLimpaParecerAnterior() throws IOException {
+        Documentation existente = new Documentation();
+        existente.setFileFid("fid-devolvido");
+        existente.setResponsavelParecer("Comprovante ilegível");
+        when(documentationRepository.findByOfferStudent(inscricao)).thenReturn(Optional.of(existente));
+
+        service.submitDocumentation(ID_INSCRICAO, "aluno", formDocumentacao(pdfValido()));
+
+        verify(storageService).delete("fid-devolvido");
+        assertNull(existente.getResponsavelParecer());
+        assertNull(existente.getResponsavelFrequencia());
+        assertNull(existente.getResponsavelNota());
+        assertNull(existente.getResponsavelApprovedAt());
+        assertEquals(StudentOfferStatus.DOCUMENTACAO_ENVIADA, inscricao.getStatus());
+    }
+
+
     // ------------------------------------------------------------------
     // AL.04 - submitReport
     // ------------------------------------------------------------------

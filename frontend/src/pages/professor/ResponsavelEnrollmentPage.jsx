@@ -48,6 +48,21 @@ export default function ResponsavelEnrollmentPage() {
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
+  async function returnDoc() {
+    if (!docForm.parecer.trim()) {
+      setError('O parecer é obrigatório.');
+      return;
+    }
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/documentation/return`, { parecer: docForm.parecer });
+      setMessage('Documentação devolvida. O envio foi reaberto para o aluno.');
+      setDocForm({ parecer: '', frequencia: '', nota: '' });
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
+
   async function concludeReport(event) {
     event.preventDefault();
     setError(''); setMessage(''); setBusy(true);
@@ -131,10 +146,18 @@ export default function ResponsavelEnrollmentPage() {
 
       {/* PR.02 — analisar documentação */}
       {status === 'DOCUMENTACAO_ENVIADA' && (
-        <div className="card" style={{ maxWidth: 720 }}>
-          <SectionTitle>Parecer do responsável (PR.02 — analisar documentação)</SectionTitle>
-          <ParecerNotaForm state={docForm} setState={setDocForm} onSubmit={analyzeDoc} busy={busy} submitLabel="✓ Concluir análise" />
-        </div>
+          <div className="card" style={{ maxWidth: 720 }}>
+            <SectionTitle>Parecer do responsável (PR.02 — analisar documentação)</SectionTitle>
+            <ParecerNotaForm
+                state={docForm}
+                setState={setDocForm}
+                onSubmit={analyzeDoc}
+                busy={busy}
+                submitLabel="✓ Concluir análise"
+                onSecondaryAction={returnDoc}
+                secondaryLabel="✕ Devolver documentação"
+            />
+          </div>
       )}
 
       {/* PR.01 — concluir relatório */}
@@ -153,29 +176,37 @@ export default function ResponsavelEnrollmentPage() {
   );
 }
 
-function ParecerNotaForm({ state, setState, onSubmit, busy, submitLabel }) {
+function ParecerNotaForm({ state, setState, onSubmit, busy, submitLabel, onSecondaryAction, secondaryLabel }) {
   return (
-    <form onSubmit={onSubmit}>
-      <div className="form-group">
-        <label>Parecer *</label>
-        <textarea rows={4} value={state.parecer}
-          onChange={(e) => setState((p) => ({ ...p, parecer: e.target.value }))} required />
-      </div>
-      <div className="form-row">
+      <form onSubmit={onSubmit}>
         <div className="form-group">
-          <label>Frequência (%) *</label>
-          <input type="number" min="0" max="100" value={state.frequencia}
-            onChange={(e) => setState((p) => ({ ...p, frequencia: e.target.value }))} required />
+          <label>Parecer *</label>
+          <textarea rows={4} value={state.parecer}
+                    onChange={(e) => setState((p) => ({ ...p, parecer: e.target.value }))} required />
         </div>
-        <div className="form-group">
-          <label>Nota final *</label>
-          <select value={state.nota} onChange={(e) => setState((p) => ({ ...p, nota: e.target.value }))} required>
-            <option value="">— Selecione —</option>
-            {GRADE_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-          </select>
+        <div className="form-row">
+          <div className="form-group">
+            <label>Frequência (%) *</label>
+            <input type="number" min="0" max="100" value={state.frequencia}
+                   onChange={(e) => setState((p) => ({ ...p, frequencia: e.target.value }))} required />
+          </div>
+          <div className="form-group">
+            <label>Nota final *</label>
+            <select value={state.nota} onChange={(e) => setState((p) => ({ ...p, nota: e.target.value }))} required>
+              <option value="">— Selecione —</option>
+              {GRADE_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+            </select>
+          </div>
         </div>
-      </div>
-      <button className="btn" type="submit" disabled={busy}>{submitLabel}</button>
-    </form>
+        <div className="form-actions">
+          <button className="btn" type="submit" disabled={busy}>{submitLabel}</button>
+          {onSecondaryAction && (
+              <button className="btn btn-danger" type="button" disabled={busy} onClick={onSecondaryAction}>
+                {secondaryLabel}
+              </button>
+          )}
+        </div>
+      </form>
   );
+
 }

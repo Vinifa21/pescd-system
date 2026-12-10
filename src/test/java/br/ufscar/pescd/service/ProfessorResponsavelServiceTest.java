@@ -48,6 +48,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import br.ufscar.pescd.dto.ApprovePlanFormDTO;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 class ProfessorResponsavelServiceTest {
 
@@ -530,6 +533,71 @@ class ProfessorResponsavelServiceTest {
         assertSame(resumo, service.analyzeDocumentationForApi(ID_OFERTA, ID_ALUNO, professor,
                 formAnalise(100, GradeOption.B)));
     }
+
+    @Test
+    @DisplayName("Mud4 / PR.02: ao devolver documentação, grava parecer, limpa aprovação, volta status para NAO_ENVIADO e registra log")
+    void returnDocumentation1_sucesso() {
+        inscricao.setStatus(StudentOfferStatus.DOCUMENTACAO_ENVIADA);
+        documentacao.setResponsavelFrequencia(100);
+        documentacao.setResponsavelNota(GradeOption.A);
+        documentacao.setResponsavelApprovedAt(java.time.LocalDateTime.now());
+
+        service.returnDocumentation(ID_OFERTA, ID_ALUNO, professor, "Comprovante ilegível");
+
+        assertEquals("Comprovante ilegível", documentacao.getResponsavelParecer());
+        assertNull(documentacao.getResponsavelFrequencia());
+        assertNull(documentacao.getResponsavelNota());
+        assertNull(documentacao.getResponsavelApprovedAt());
+        verify(documentationRepository).save(documentacao);
+
+        ArgumentCaptor<StatusChangeLog> logCaptor = ArgumentCaptor.forClass(StatusChangeLog.class);
+        verify(statusChangeLogRepository).save(logCaptor.capture());
+        assertEquals(StudentOfferStatus.DOCUMENTACAO_ENVIADA, logCaptor.getValue().getPreviousStatus());
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, logCaptor.getValue().getNewStatus());
+        assertTrue(logCaptor.getValue().getDescription().contains("Comprovante ilegível"));
+
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, inscricao.getStatus());
+        verify(offerStudentRepository).save(inscricao);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StudentOfferStatus.class, names = "DOCUMENTACAO_ENVIADA", mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("Mud4 / PR.02: só devolve documentação quando o status é 'documentação enviada'")
+    void returnDocumentation2_statusInvalido(StudentOfferStatus status) {
+        inscricao.setStatus(status);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.returnDocumentation(ID_OFERTA, ID_ALUNO, professor, "Reenviar comprovante");
+        });
+        assertTrue(ex.getMessage().contains(status.getDisplayName()));
+        verify(documentationRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Mud4 / RNG-1: outro professor não devolve a documentação")
+    void returnDocumentation3_outroProfessor() {
+        inscricao.setStatus(StudentOfferStatus.DOCUMENTACAO_ENVIADA);
+
+        assertThrows(AccessDeniedException.class, () -> {
+            service.returnDocumentation(ID_OFERTA, ID_ALUNO, outroProfessor, "Reenviar");
+        });
+        verify(documentationRepository, never()).save(any());
+    }
+
+    @Test
+    void returnDocumentationForApi1() {
+        inscricao.setStatus(StudentOfferStatus.DOCUMENTACAO_ENVIADA);
+        OfferStudentSummaryResponse resumo = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(inscricao)).thenReturn(resumo);
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Falta assinatura");
+
+        assertSame(resumo, service.returnDocumentationForApi(ID_OFERTA, ID_ALUNO, professor, form));
+        assertEquals("Falta assinatura", documentacao.getResponsavelParecer());
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, inscricao.getStatus());
+    }
+
 
     // ------------------------------------------------------------------
     // PR.03 - encerrar oferta
