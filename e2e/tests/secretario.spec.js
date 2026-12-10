@@ -61,7 +61,6 @@ test.describe('Secretário', () => {
   });
 
   test('S.04 RN-1: o botão de encerrar só fica disponível quando a oferta aguarda o secretário', async ({ page, criarCenario }) => {
-    test.fail(true, 'BUG: OfferDetailsPage.jsx exibe "Encerrar oferta" em qualquer status da oferta (inclusive "Em andamento").');
     const cenario = await criarCenario();
     const detalhes = new OfferDetailsPage(page);
     await detalhes.abrir(cenario.oferta.id);
