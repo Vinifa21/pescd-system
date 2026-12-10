@@ -151,6 +151,7 @@ public class SecretaryOfferService {
         return new ImportStudentsResponse(enrolled, getOfferDetailsForApi(offerId));
     }
 
+    //ajuste BUG-02 feito aqui
     @Transactional
     public Offer createOffer(OfferForm form, String creatorUsername) {
         if (form.getStartDate() != null
