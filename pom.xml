@@ -37,6 +37,7 @@
 		<sonar.projectName>PESCD</sonar.projectName>
 		<sonar.organization>vinifa21</sonar.organization>
 		<sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<sonar.sources>src/main/java,src/main/resources</sonar.sources>
 
 	</properties>
 	<dependencies>
