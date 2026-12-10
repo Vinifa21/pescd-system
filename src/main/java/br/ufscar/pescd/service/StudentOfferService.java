@@ -211,6 +211,12 @@ public class StudentOfferService {
         report.setContentType(form.getFile().getContentType());
         report.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
                 form.getFile().getContentType()));
+
+        report.setSupervisorParecer(null);
+        report.setSupervisorFrequencia(null);
+        report.setSupervisorNotaSugestao(null);
+        report.setSupervisorApprovedAt(null);
+
         reportRepository.save(report);
 
         changeStatus(enrollment, StudentOfferStatus.RELATORIO_ENVIADO, "Relatório final enviado");

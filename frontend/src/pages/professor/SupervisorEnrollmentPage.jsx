@@ -76,6 +76,21 @@ export default function SupervisorEnrollmentPage() {
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
+  async function rejectReport() {
+    if (!reportForm.parecer.trim()) {
+      setError('O parecer é obrigatório.');
+      return;
+    }
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/report/reject`, { parecer: reportForm.parecer });
+      setMessage('Relatório reprovado. O envio foi reaberto para o aluno.');
+      setReportForm({ parecer: '', frequencia: '', notaSugestao: '' });
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
+
   if (!detail && !error) return <Loading />;
   if (!detail) return <ErrorMessage>{error}</ErrorMessage>;
 
@@ -173,7 +188,13 @@ export default function SupervisorEnrollmentPage() {
                 </select>
               </div>
             </div>
-            <button className="btn" type="submit" disabled={busy}>✓ Aprovar relatório</button>
+            <div className="form-actions">
+              <button className="btn" type="submit" disabled={busy}>✓ Aprovar relatório</button>
+              <button className="btn btn-danger" type="button" disabled={busy} onClick={rejectReport}>
+                ✕ Reprovar relatório
+              </button>
+            </div>
+
           </form>
         </div>
       )}

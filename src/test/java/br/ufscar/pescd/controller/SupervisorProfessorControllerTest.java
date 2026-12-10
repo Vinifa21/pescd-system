@@ -285,5 +285,41 @@ class SupervisorProfessorControllerTest {
                 resposta.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION));
         assertArrayEquals(new byte[]{3}, resposta.getBody());
     }
+
+    @Test
+    @DisplayName("Mud3 / PS.03: parecer obrigatório ao reprovar relatório; volta para a tela sem reprovar")
+    void rejectReport1_parecerEmBranco() {
+        ApproveReportFormDTO form = new ApproveReportFormDTO();
+        form.setParecer("   ");
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+        Report relatorio = new Report();
+        when(service.getReport(inscricao)).thenReturn(relatorio);
+
+        String view = controller.rejectReport(ID_OFERTA, ID_ALUNO, form, result, model, authentication,
+                redirectAttributes);
+
+        assertEquals("professor/supervisor/approve-report", view);
+        assertTrue(result.hasFieldErrors("parecer"));
+        assertSame(relatorio, model.asMap().get("report"));
+        assertTrue(model.containsAttribute("gradeOptions"));
+        verify(service, never()).rejectReport(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Mud3 / PS.03: reprovação de relatório com sucesso volta ao painel com mensagem")
+    void rejectReport2_sucesso() {
+        ApproveReportFormDTO form = new ApproveReportFormDTO();
+        form.setParecer("Detalhar atividades");
+        BindingResult result = new BeanPropertyBindingResult(form, "form");
+
+        String view = controller.rejectReport(ID_OFERTA, ID_ALUNO, form, result, model, authentication,
+                redirectAttributes);
+
+        assertEquals(DASHBOARD, view);
+        verify(service).rejectReport(ID_OFERTA, ID_ALUNO, professor, "Detalhar atividades");
+        verify(redirectAttributes).addFlashAttribute("successMessage",
+                "Relatório reprovado. O envio foi reaberto para o aluno.");
+    }
+
 }
  

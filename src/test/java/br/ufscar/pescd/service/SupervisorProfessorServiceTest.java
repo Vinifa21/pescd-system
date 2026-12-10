@@ -442,5 +442,70 @@ class SupervisorProfessorServiceTest {
                 formRelatorio(90, GradeOption.B)));
         assertEquals(StudentOfferStatus.RELATORIO_APROVADO_SUPERVISOR, inscricao.getStatus());
     }
+
+    @Test
+    @DisplayName("Mud3 / PS.03: ao reprovar relatório, grava parecer, limpa aprovação, volta status para PLANO_APROVADO e registra log")
+    void rejectReport1_sucesso() {
+        inscricao.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        relatorio.setSupervisorFrequencia(90);
+        relatorio.setSupervisorNotaSugestao(GradeOption.B);
+        relatorio.setSupervisorApprovedAt(java.time.LocalDateTime.now());
+
+        service.rejectReport(ID_OFERTA, ID_ALUNO, supervisor, "Detalhar atividades realizadas");
+
+        assertEquals("Detalhar atividades realizadas", relatorio.getSupervisorParecer());
+        assertNull(relatorio.getSupervisorFrequencia());
+        assertNull(relatorio.getSupervisorNotaSugestao());
+        assertNull(relatorio.getSupervisorApprovedAt());
+        verify(reportRepository).save(relatorio);
+
+        ArgumentCaptor<StatusChangeLog> logCaptor = ArgumentCaptor.forClass(StatusChangeLog.class);
+        verify(statusChangeLogRepository).save(logCaptor.capture());
+        assertEquals(StudentOfferStatus.RELATORIO_ENVIADO, logCaptor.getValue().getPreviousStatus());
+        assertEquals(StudentOfferStatus.PLANO_APROVADO, logCaptor.getValue().getNewStatus());
+        assertTrue(logCaptor.getValue().getDescription().contains("Detalhar atividades realizadas"));
+
+        assertEquals(StudentOfferStatus.PLANO_APROVADO, inscricao.getStatus());
+        verify(offerStudentRepository).save(inscricao);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StudentOfferStatus.class, names = "RELATORIO_ENVIADO", mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("Mud3 / PS.03: só reprova relatório quando o status é 'relatório enviado'")
+    void rejectReport2_statusInvalido(StudentOfferStatus status) {
+        inscricao.setStatus(status);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
+            service.rejectReport(ID_OFERTA, ID_ALUNO, supervisor, "Revisar relatório");
+        });
+        assertTrue(ex.getMessage().contains(status.getDisplayName()));
+        verify(reportRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Mud3 / RNG-1: outro professor não reprova o relatório")
+    void rejectReport3_outroProfessor() {
+        inscricao.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+
+        assertThrows(AccessDeniedException.class, () -> {
+            service.rejectReport(ID_OFERTA, ID_ALUNO, outroProfessor, "Revisar");
+        });
+        verify(reportRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectReportForApi1() {
+        inscricao.setStatus(StudentOfferStatus.RELATORIO_ENVIADO);
+        OfferStudentSummaryResponse resumo = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(inscricao)).thenReturn(resumo);
+        ApprovePlanFormDTO form = new ApprovePlanFormDTO();
+        form.setParecer("Falta conclusão");
+
+        assertSame(resumo, service.rejectReportForApi(ID_OFERTA, ID_ALUNO, supervisor, form));
+        assertEquals("Falta conclusão", relatorio.getSupervisorParecer());
+        assertEquals(StudentOfferStatus.PLANO_APROVADO, inscricao.getStatus());
+    }
+
 }
  

@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.util.StringUtils;
+
 
 import java.util.List;
 
@@ -228,6 +230,39 @@ public class SupervisorProfessorController {
 
         return "redirect:/professor/supervisor/dashboard";
     }
+
+    @PostMapping("/ofertas/{offerId}/alunos/{studentId}/reprovar-relatorio")
+    public String rejectReport(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @ModelAttribute("form") ApproveReportFormDTO form,
+            BindingResult bindingResult,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        User professor = resolveUser(authentication);
+
+        if (!StringUtils.hasText(form.getParecer())) {
+            bindingResult.rejectValue("parecer", "NotBlank", "O parecer é obrigatório.");
+            OfferStudent os = supervisorProfessorService
+                    .getEnrollmentForSupervisor(offerId, studentId, professor);
+            model.addAttribute("offerStudent", os);
+            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+            model.addAttribute("report", supervisorProfessorService.getReport(os));
+            model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
+            model.addAttribute("gradeOptions", GradeOption.values());
+            return "professor/supervisor/approve-report";
+        }
+
+        supervisorProfessorService.rejectReport(offerId, studentId, professor, form.getParecer());
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Relatório reprovado. O envio foi reaberto para o aluno.");
+
+        return "redirect:/professor/supervisor/dashboard";
+    }
+
 
     // -------------------------------------------------------------------------
     // Download do PDF do relatório (PS.03)

@@ -155,6 +155,18 @@ public class SupervisorProfessorApiController {
                 offerId, studentId, resolveUser(authentication), form);
     }
 
+    @PostMapping("/{offerId}/students/{studentId}/report/reject")
+    @Operation(summary = "Reprovar relatório", description = "Registra o parecer de reprovação do professor supervisor e reabre o envio do relatório para o aluno.")
+    public OfferStudentSummaryResponse rejectReport(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody ApprovePlanFormDTO form,
+            Authentication authentication
+    ) {
+        return supervisorProfessorService.rejectReportForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
     @GetMapping("/{offerId}/students/{studentId}/report/download")
     @Operation(summary = "Baixar relatório", description = "Retorna o PDF do relatório do aluno.")
     @ApiResponses({
