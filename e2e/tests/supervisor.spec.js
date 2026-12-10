@@ -36,7 +36,6 @@ test.describe('Professor supervisor', () => {
   });
 
   test('PS.03 RN-3: a frequência já vem preenchida com o valor informado pelo aluno', async ({ page, criarCenario, autenticarComo }) => {
-    test.fail(true, 'BUG: SupervisorEnrollmentPage.jsx inicia o campo de frequência vazio, em vez de usar o valor do aluno.');
     const cenario = await criarCenario();
     await cenario.levarAte('RELATORIO_ENVIADO');
     await autenticarComo(cenario.supervisor);
