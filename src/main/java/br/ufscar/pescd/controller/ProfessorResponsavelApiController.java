@@ -37,6 +37,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import br.ufscar.pescd.dto.ApprovePlanFormDTO;
+
 
 import java.util.List;
 
@@ -216,6 +218,19 @@ public class ProfessorResponsavelApiController {
         return professorResponsavelService.analyzeDocumentationForApi(
                 offerId, studentId, resolveUser(authentication), form);
     }
+
+    @PostMapping("/{offerId}/students/{studentId}/documentation/return")
+    @Operation(summary = "Devolver documentação", description = "Registra o parecer de devolução do professor responsável e reabre o envio da documentação para o aluno.")
+    public OfferStudentSummaryResponse returnDocumentation(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @RequestBody ApprovePlanFormDTO form,
+            Authentication authentication
+    ) {
+        return professorResponsavelService.returnDocumentationForApi(
+                offerId, studentId, resolveUser(authentication), form);
+    }
+
 
     @GetMapping("/{offerId}/students/{studentId}/documentation/download")
     @Operation(summary = "Baixar documentação", description = "Retorna o PDF da documentação comprobatória do aluno.")

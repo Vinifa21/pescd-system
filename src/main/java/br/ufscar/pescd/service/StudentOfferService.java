@@ -190,6 +190,12 @@ public class StudentOfferService {
         documentation.setContentType(form.getFile().getContentType());
         documentation.setFileFid(storageService.store(content, form.getFile().getOriginalFilename(),
                 form.getFile().getContentType()));
+
+        documentation.setResponsavelParecer(null);
+        documentation.setResponsavelFrequencia(null);
+        documentation.setResponsavelNota(null);
+        documentation.setResponsavelApprovedAt(null);
+
         documentationRepository.save(documentation);
 
         changeStatus(enrollment, StudentOfferStatus.DOCUMENTACAO_ENVIADA, "Documentação enviada");

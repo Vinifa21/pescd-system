@@ -126,6 +126,10 @@
             border: 1px solid #bbf7d0; border-radius: 8px;
             padding: 12px 16px; margin-bottom: 20px; font-size: 14px;
         }
+
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
     </style>
 </head>
 <body>
@@ -231,6 +235,9 @@
 
         <div class="actions">
             <button type="submit" class="btn btn-primary" th:text="#{analyzeDoc.submit}">✓ Concluir Análise</button>
+            <button type="submit" class="btn btn-danger" formnovalidate
+                    th:formaction="@{/professor/responsavel/ofertas/{oId}/alunos/{sId}/devolver-documentacao(oId=${offerStudent.offer.id}, sId=${offerStudent.student.id})}"
+                    th:text="#{analyzeDoc.return}">✕ Devolver Documentação</button>
             <a th:href="@{/professor/responsavel/dashboard}" class="btn btn-secondary" th:text="#{common.cancel}">Cancelar</a>
         </div>
 

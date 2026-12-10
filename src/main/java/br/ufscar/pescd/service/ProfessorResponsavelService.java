@@ -311,7 +311,6 @@ public class ProfessorResponsavelService {
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForResponsavel(offerId, studentId, professor));
     }
 
-    // issue #O
     @Transactional
     public void returnDocumentation(Long offerId, Long studentId, User professor, String parecer) {
 
