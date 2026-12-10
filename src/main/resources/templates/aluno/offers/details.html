@@ -172,6 +172,11 @@
         <p><strong th:text="#{studentOfferDetails.label.frequency}">Frequência:</strong> <span th:text="${report.frequency}"></span>%</p>
         <p><a class="secondary" th:href="@{/aluno/ofertas/{id}/relatorio/arquivo(id=${enrollment.id})}"
               target="_blank" th:text="#{studentOfferDetails.openReportPdf}">Abrir PDF do relatório</a></p>
+        <p th:if="${report.supervisorParecer != null and !#strings.isEmpty(report.supervisorParecer)}">
+            <strong th:text="#{studentOfferDetails.label.supervisorParecer}">Parecer do supervisor:</strong>
+            <span th:text="${report.supervisorParecer}"></span>
+        </p>
+
     </div>
 
     <div class="card">

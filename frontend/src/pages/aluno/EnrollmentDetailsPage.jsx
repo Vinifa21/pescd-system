@@ -101,13 +101,23 @@ export default function EnrollmentDetailsPage() {
         empty={!report}
         onDownload={() => openAuthenticatedFile(`${base}/relatorio/arquivo`)}
       >
-        {report && (
-          <dl className="detail-grid">
-            <dt>Frequência</dt><dd>{report.frequency}%</dd>
-            <dt>Enviado em</dt><dd>{formatDateTime(report.submittedAt)}</dd>
-            <dt>Arquivo</dt><dd>{report.fileName}</dd>
-          </dl>
-        )}
+          {report && (
+              <dl className="detail-grid">
+                  <dt>Frequência</dt><dd>{report.frequency}%</dd>
+                  <dt>Enviado em</dt><dd>{formatDateTime(report.submittedAt)}</dd>
+                  <dt>Arquivo</dt><dd>{report.fileName}</dd>
+                  {report.supervisorParecer && (
+                      <>
+                          <dt>Parecer supervisor</dt><dd>{report.supervisorParecer}</dd>
+                      </>
+                  )}
+                  {report.supervisorApprovedAt && (
+                      <>
+                          <dt>Aprovado em</dt><dd>{formatDateTime(report.supervisorApprovedAt)}</dd>
+                      </>
+                  )}
+              </dl>
+          )}
       </FileCard>
 
       <div className="card">

@@ -225,6 +225,40 @@ public class SupervisorProfessorService {
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 
+    @Transactional
+    public void rejectReport(Long offerId, Long studentId, User professor, String parecer) {
+
+        OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
+
+        if (os.getStatus() != StudentOfferStatus.RELATORIO_ENVIADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                            + os.getStatus().getDisplayName() + "\".");
+        }
+
+        Report report = getReport(os);
+        report.setSupervisorParecer(parecer);
+        report.setSupervisorFrequencia(null);
+        report.setSupervisorNotaSugestao(null);
+        report.setSupervisorApprovedAt(null);
+        reportRepository.save(report);
+
+        changeStatus(os, StudentOfferStatus.PLANO_APROVADO,
+                "Relatório reprovado pelo professor supervisor: " + parecer);
+    }
+
+    @Transactional
+    public OfferStudentSummaryResponse rejectReportForApi(
+            Long offerId,
+            Long studentId,
+            User professor,
+            ApprovePlanFormDTO form
+    ) {
+        rejectReport(offerId, studentId, professor, form.getParecer());
+        return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
+    }
+
+
     // -------------------------------------------------------------------------
     // Utilitário — log de status
     // -------------------------------------------------------------------------

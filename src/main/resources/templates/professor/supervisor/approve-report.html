@@ -181,6 +181,10 @@
             margin-bottom: 20px;
             font-size: 14px;
         }
+
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+
     </style>
 </head>
 <body>
@@ -298,6 +302,9 @@
 
         <div class="actions">
             <button type="submit" class="btn btn-primary" th:text="#{approveReport.submit}">✓ Aprovar Relatório</button>
+            <button type="submit" class="btn btn-danger" formnovalidate
+                    th:formaction="@{/professor/supervisor/ofertas/{oId}/alunos/{sId}/reprovar-relatorio(oId=${offerStudent.offer.id}, sId=${offerStudent.student.id})}"
+                    th:text="#{approveReport.reject}">✕ Reprovar Relatório</button>
             <a th:href="@{/professor/supervisor/dashboard}" class="btn btn-secondary" th:text="#{common.cancel}">Cancelar</a>
         </div>
 

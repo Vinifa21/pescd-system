@@ -673,4 +673,23 @@ class StudentOfferServiceTest {
         assertSame(detalhes, resposta);
         assertEquals(StudentOfferStatus.RELATORIO_ENVIADO, inscricao.getStatus());
     }
+
+    @Test
+    void submitReport6_reenvioAposReprovacaoLimpaParecerAnterior() throws IOException {
+        inscricao.setStatus(StudentOfferStatus.PLANO_APROVADO);
+        Report existente = new Report();
+        existente.setFileFid("fid-reprovado");
+        existente.setSupervisorParecer("Detalhar atividades");
+        when(reportRepository.findByOfferStudent(inscricao)).thenReturn(Optional.of(existente));
+
+        service.submitReport(ID_INSCRICAO, "aluno", formRelatorio(pdfValido()));
+
+        verify(storageService).delete("fid-reprovado");
+        assertNull(existente.getSupervisorParecer());
+        assertNull(existente.getSupervisorFrequencia());
+        assertNull(existente.getSupervisorNotaSugestao());
+        assertNull(existente.getSupervisorApprovedAt());
+        assertEquals(StudentOfferStatus.RELATORIO_ENVIADO, inscricao.getStatus());
+    }
+
 }
