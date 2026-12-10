@@ -8,6 +8,15 @@
 * #H
 * #M
 * #Q(BUG-02 BugsServiceTest)
+* #P Refatoração - Remoção de código duplicado (extração de classe):    
+  Problema: StudentOfferController e StudentOfferApiController continham cópias idênticas do método pdfResponse,  
+  que monta o cabeçalho e o tipo da resposta de download de PDF (code smell de código duplicado).
+  Refatoração: extração para a classe PdfResponses (Extract Class / Move Method), usada pelos dois controllers.
+  Motivação: uma mudança na resposta de download (como o tratamento do nome do arquivo no cabeçalho)   
+  passa a ser feita em um só lugar, reduzindo o risco de os dois comportamentos divergirem.
+  Garantias: o comportamento externo não muda e os testes de download existentes passam sem alteração, ademais
+  a cobertura não diminui e a pipeline continua bem.
+* 
 ## Pedro Leal
 * #G
 

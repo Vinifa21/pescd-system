@@ -187,7 +187,7 @@ public class StudentOfferController {
         if (workPlan == null) {
             return ResponseEntity.notFound().build();
         }
-        return pdfResponse(workPlan.getFileName(), storageService.read(workPlan.getFileFid()));
+        return PdfResponses.inline(workPlan.getFileName(), storageService.read(workPlan.getFileFid()));
     }
 
     @GetMapping("/{id}/documentacao/arquivo")
@@ -197,7 +197,7 @@ public class StudentOfferController {
         if (documentation == null) {
             return ResponseEntity.notFound().build();
         }
-        return pdfResponse(documentation.getFileName(), storageService.read(documentation.getFileFid()));
+        return PdfResponses.inline(documentation.getFileName(), storageService.read(documentation.getFileFid()));
     }
 
     @GetMapping("/{id}/relatorio/arquivo")
@@ -207,14 +207,15 @@ public class StudentOfferController {
         if (report == null) {
             return ResponseEntity.notFound().build();
         }
-        return pdfResponse(report.getFileName(), storageService.read(report.getFileFid()));
+        return PdfResponses.inline(report.getFileName(), storageService.read(report.getFileFid()));
     }
 
-    private ResponseEntity<byte[]> pdfResponse(String fileName, byte[] content) {
-        String safeName = fileName != null ? fileName : "arquivo.pdf";
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + safeName + "\"")
-                .body(content);
-    }
+    // virou classe
+//    private ResponseEntity<byte[]> pdfResponse(String fileName, byte[] content) {
+//        String safeName = fileName != null ? fileName : "arquivo.pdf";
+//        return ResponseEntity.ok()
+//                .contentType(MediaType.APPLICATION_PDF)
+//                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + safeName + "\"")
+//                .body(content);
+//    }
 }
