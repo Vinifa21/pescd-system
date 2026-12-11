@@ -6,6 +6,7 @@
 * #D
 * #E
 * #H
+* K
 * #M
 * #Q(BUG-02 BugsServiceTest)
 * #P Refatoração - Remoção de código duplicado (extração de classe):    
@@ -22,9 +23,15 @@
 ## Pedro Leal
 * #G
 * #N
+* #O (remove imports nao utilizados)
+* #P (remove checagem de status duplicada em SupervisorProfessorService)
+* #Q (frequencia do aluno vem preenchida na aprov do relatorio, PS.03 RN-3)
 
 ## Ricardo Yukio
 * #F
+* #O
+* #P
+* #Q
 # Integrantes
 * Vinícius Ferreira Araujo - 832915 - https://github.com/Vinifa21
 

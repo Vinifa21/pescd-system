@@ -1,7 +1,5 @@
 package br.ufscar.pescd.service;
 
-import br.ufscar.pescd.entity.OfferStudentStatusLog;
-import br.ufscar.pescd.repository.OfferStudentStatusLogRepository;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferForm;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
