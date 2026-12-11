@@ -28,12 +28,7 @@ export default function SupervisorEnrollmentPage() {
         setWorkPlan(await api.get(`${base}/work-plan`).catch(() => null));
       }
       if (d.enrollment.hasReport) {
-        const r = await api.get(`${base}/report`).catch(() => null);
-        setReport(r);
-        // PS.03 RN-3: a frequência já vem preenchida com o valor informado pelo aluno
-        if (r?.frequency != null) {
-          setReportForm((p) => (p.frequencia === '' ? { ...p, frequencia: String(r.frequency) } : p));
-        }
+        setReport(await api.get(`${base}/report`).catch(() => null));
       }
     } catch (e) {
       setError(e.message);
@@ -103,111 +98,111 @@ export default function SupervisorEnrollmentPage() {
   const status = enrollment.status;
 
   return (
-      <div>
-        <div className="page-header">
-          <div>
-            <h1>{enrollment.student.fullName}</h1>
-            <p>{offer.name} · <StatusBadge label={enrollment.statusLabel} status={status} /></p>
-          </div>
-          <Link className="btn btn-ghost" to="/professor/supervisor">Voltar</Link>
+    <div>
+      <div className="page-header">
+        <div>
+          <h1>{enrollment.student.fullName}</h1>
+          <p>{offer.name} · <StatusBadge label={enrollment.statusLabel} status={status} /></p>
         </div>
-
-        <ErrorMessage>{error}</ErrorMessage>
-        <SuccessMessage>{message}</SuccessMessage>
-
-        {/* Dados do plano de trabalho */}
-        {workPlan && (
-            <div className="card">
-              <SectionTitle>Plano de trabalho (enviado pelo aluno)</SectionTitle>
-              <InfoGrid items={[
-                { label: 'Código da disciplina', value: workPlan.disciplineCode },
-                { label: 'Nome da disciplina', value: workPlan.disciplineName },
-                { label: 'Curso', value: workPlan.disciplineCourse, span2: true },
-                { label: 'Enviado em', value: formatDateTime(workPlan.submittedAt) },
-              ]} />
-              <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }}
-                      onClick={() => openAuthenticatedFile(`${base}/work-plan/download`)}>
-                📄 Visualizar PDF do Plano
-              </button>
-            </div>
-        )}
-
-        {/* Dados do relatório */}
-        {report && (
-            <div className="card">
-              <SectionTitle>Relatório final (enviado pelo aluno)</SectionTitle>
-              <InfoGrid items={[
-                { label: 'Frequência indicada pelo aluno', value: `${report.frequency}%` },
-                { label: 'Enviado em', value: formatDateTime(report.submittedAt) },
-              ]} />
-              <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }}
-                      onClick={() => openAuthenticatedFile(`${base}/report/download`)}>
-                📄 Visualizar PDF do Relatório
-              </button>
-            </div>
-        )}
-
-        {/* PS.02 — aprovar plano */}
-        {status === 'PLANO_ENVIADO' && (
-            <div className="card" style={{ maxWidth: 720 }}>
-              <SectionTitle>Parecer do supervisor (PS.02 — aprovar plano)</SectionTitle>
-              <form onSubmit={approvePlan}>
-                <div className="form-group">
-                  <label>Parecer *</label>
-                  <textarea rows={4} value={planParecer} onChange={(e) => setPlanParecer(e.target.value)}
-                            placeholder="Descreva seu parecer sobre o plano de trabalho…" required />
-                </div>
-                <div className="form-actions">
-                  <button className="btn" type="submit" disabled={busy}>✓ Aprovar plano</button>
-                  <button className="btn btn-danger" type="button" disabled={busy} onClick={rejectPlan}>
-                    ✕ Reprovar plano
-                  </button>
-                </div>
-              </form>
-            </div>
-        )}
-
-        {/* PS.03 — aprovar relatório */}
-        {status === 'RELATORIO_ENVIADO' && (
-            <div className="card" style={{ maxWidth: 720 }}>
-              <SectionTitle>Parecer do supervisor (PS.03 — aprovar relatório)</SectionTitle>
-              <form onSubmit={approveReport}>
-                <div className="form-group">
-                  <label>Parecer *</label>
-                  <textarea rows={4} value={reportForm.parecer}
-                            onChange={(e) => setReportForm((p) => ({ ...p, parecer: e.target.value }))}
-                            placeholder="Descreva seu parecer sobre o relatório final…" required />
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Frequência confirmada (%) *</label>
-                    <input type="number" min="0" max="100" value={reportForm.frequencia}
-                           onChange={(e) => setReportForm((p) => ({ ...p, frequencia: e.target.value }))} required />
-                  </div>
-                  <div className="form-group">
-                    <label>Sugestão de nota *</label>
-                    <select value={reportForm.notaSugestao}
-                            onChange={(e) => setReportForm((p) => ({ ...p, notaSugestao: e.target.value }))} required>
-                      <option value="">— Selecione —</option>
-                      {GRADE_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div className="form-actions">
-                  <button className="btn" type="submit" disabled={busy}>✓ Aprovar relatório</button>
-                  <button className="btn btn-danger" type="button" disabled={busy} onClick={rejectReport}>
-                    ✕ Reprovar relatório
-                  </button>
-                </div>
-
-              </form>
-            </div>
-        )}
-
-        <div className="card">
-          <SectionTitle>Histórico de status</SectionTitle>
-          <StatusTimeline logs={detail.statusLogs} />
-        </div>
+        <Link className="btn btn-ghost" to="/professor/supervisor">Voltar</Link>
       </div>
+
+      <ErrorMessage>{error}</ErrorMessage>
+      <SuccessMessage>{message}</SuccessMessage>
+
+      {/* Dados do plano de trabalho */}
+      {workPlan && (
+        <div className="card">
+          <SectionTitle>Plano de trabalho (enviado pelo aluno)</SectionTitle>
+          <InfoGrid items={[
+            { label: 'Código da disciplina', value: workPlan.disciplineCode },
+            { label: 'Nome da disciplina', value: workPlan.disciplineName },
+            { label: 'Curso', value: workPlan.disciplineCourse, span2: true },
+            { label: 'Enviado em', value: formatDateTime(workPlan.submittedAt) },
+          ]} />
+          <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }}
+            onClick={() => openAuthenticatedFile(`${base}/work-plan/download`)}>
+            📄 Visualizar PDF do Plano
+          </button>
+        </div>
+      )}
+
+      {/* Dados do relatório */}
+      {report && (
+        <div className="card">
+          <SectionTitle>Relatório final (enviado pelo aluno)</SectionTitle>
+          <InfoGrid items={[
+            { label: 'Frequência indicada pelo aluno', value: `${report.frequency}%` },
+            { label: 'Enviado em', value: formatDateTime(report.submittedAt) },
+          ]} />
+          <button className="btn btn-ghost btn-sm" style={{ marginTop: 12 }}
+            onClick={() => openAuthenticatedFile(`${base}/report/download`)}>
+            📄 Visualizar PDF do Relatório
+          </button>
+        </div>
+      )}
+
+      {/* PS.02 — aprovar plano */}
+      {status === 'PLANO_ENVIADO' && (
+        <div className="card" style={{ maxWidth: 720 }}>
+          <SectionTitle>Parecer do supervisor (PS.02 — aprovar plano)</SectionTitle>
+          <form onSubmit={approvePlan}>
+            <div className="form-group">
+              <label>Parecer *</label>
+              <textarea rows={4} value={planParecer} onChange={(e) => setPlanParecer(e.target.value)}
+                placeholder="Descreva seu parecer sobre o plano de trabalho…" required />
+            </div>
+            <div className="form-actions">
+              <button className="btn" type="submit" disabled={busy}>✓ Aprovar plano</button>
+              <button className="btn btn-danger" type="button" disabled={busy} onClick={rejectPlan}>
+                ✕ Reprovar plano
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* PS.03 — aprovar relatório */}
+      {status === 'RELATORIO_ENVIADO' && (
+        <div className="card" style={{ maxWidth: 720 }}>
+          <SectionTitle>Parecer do supervisor (PS.03 — aprovar relatório)</SectionTitle>
+          <form onSubmit={approveReport}>
+            <div className="form-group">
+              <label>Parecer *</label>
+              <textarea rows={4} value={reportForm.parecer}
+                onChange={(e) => setReportForm((p) => ({ ...p, parecer: e.target.value }))}
+                placeholder="Descreva seu parecer sobre o relatório final…" required />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Frequência confirmada (%) *</label>
+                <input type="number" min="0" max="100" value={reportForm.frequencia}
+                  onChange={(e) => setReportForm((p) => ({ ...p, frequencia: e.target.value }))} required />
+              </div>
+              <div className="form-group">
+                <label>Sugestão de nota *</label>
+                <select value={reportForm.notaSugestao}
+                  onChange={(e) => setReportForm((p) => ({ ...p, notaSugestao: e.target.value }))} required>
+                  <option value="">— Selecione —</option>
+                  {GRADE_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="form-actions">
+              <button className="btn" type="submit" disabled={busy}>✓ Aprovar relatório</button>
+              <button className="btn btn-danger" type="button" disabled={busy} onClick={rejectReport}>
+                ✕ Reprovar relatório
+              </button>
+            </div>
+
+          </form>
+        </div>
+      )}
+
+      <div className="card">
+        <SectionTitle>Histórico de status</SectionTitle>
+        <StatusTimeline logs={detail.statusLogs} />
+      </div>
+    </div>
   );
 }
