@@ -28,7 +28,12 @@ export default function SupervisorEnrollmentPage() {
         setWorkPlan(await api.get(`${base}/work-plan`).catch(() => null));
       }
       if (d.enrollment.hasReport) {
-        setReport(await api.get(`${base}/report`).catch(() => null));
+        const r = await api.get(`${base}/report`).catch(() => null);
+        setReport(r);
+        // PS.03 RN-3: a frequência já vem preenchida com o valor informado pelo aluno
+        if (r?.frequency != null) {
+          setReportForm((p) => (p.frequencia === '' ? { ...p, frequencia: String(r.frequency) } : p));
+        }
       }
     } catch (e) {
       setError(e.message);
