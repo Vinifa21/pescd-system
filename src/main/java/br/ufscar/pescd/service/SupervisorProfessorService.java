@@ -114,11 +114,7 @@ public class SupervisorProfessorService {
 
         OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.PLANO_ENVIADO) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                    + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.PLANO_ENVIADO);
 
         WorkPlan plan = getWorkPlan(os);
         plan.setSupervisorParecer(parecer);
@@ -144,11 +140,7 @@ public class SupervisorProfessorService {
 
         OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.PLANO_ENVIADO) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                            + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.PLANO_ENVIADO);
 
         WorkPlan plan = getWorkPlan(os);
         plan.setSupervisorParecer(parecer);
@@ -197,11 +189,7 @@ public class SupervisorProfessorService {
 
         OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.RELATORIO_ENVIADO) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                    + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.RELATORIO_ENVIADO);
 
         Report report = getReport(os);
         report.setSupervisorParecer(form.getParecer());
@@ -230,11 +218,7 @@ public class SupervisorProfessorService {
 
         OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
 
-        if (os.getStatus() != StudentOfferStatus.RELATORIO_ENVIADO) {
-            throw new IllegalArgumentException(
-                    "Ação indisponível: o status atual é \""
-                            + os.getStatus().getDisplayName() + "\".");
-        }
+        requireStatus(os, StudentOfferStatus.RELATORIO_ENVIADO);
 
         Report report = getReport(os);
         report.setSupervisorParecer(parecer);
@@ -273,5 +257,17 @@ public class SupervisorProfessorService {
 
         os.setStatus(newStatus);
         offerStudentRepository.save(os);
+    }
+
+    /**
+     * Garante que a inscrição está no status exigido pela ação do supervisor;
+     * caso contrário, informa o status atual (PS.02 PC-2 e PS.03 PC-2).
+     */
+    private void requireStatus(OfferStudent os, StudentOfferStatus expected) {
+        if (os.getStatus() != expected) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                            + os.getStatus().getDisplayName() + "\".");
+        }
     }
 }
