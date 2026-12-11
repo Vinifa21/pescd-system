@@ -74,6 +74,7 @@ public class ProfessorResponsavelService {
                         dto -> dto.getOffer().getSemester(),
                         Comparator.reverseOrder()
                 ))
+                // .collect(Collectors.toList());
                 .toList();
     }
 
