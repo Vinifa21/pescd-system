@@ -84,6 +84,19 @@
         .btn:hover {
             background: #14532d;
         }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
     </style>
 </head>
 <body>
@@ -126,12 +139,14 @@
         <h2 th:text="#{respOfferDetails.enrolledStudents}">Alunos Inscritos</h2>
 
         <form method="get" style="margin-bottom:20px;">
-            <input type="text"
+            <label for="nome" class="sr-only" th:text="#{respOfferDetails.searchPlaceholder}">
+                Buscar aluno pelo nome
+            </label>
+            <input id="nome"
+                   type="text"
                    name="nome"
-                   th:placeholder="#{respOfferDetails.searchPlaceholder}"
-                   placeholder="Buscar aluno pelo nome"
                    th:value="${nome}"
-                   style="padding:8px; width:300px;">
+                   th:placeholder="#{respOfferDetails.searchPlaceholder}">
 
             <button type="submit" class="btn" th:text="#{respOfferDetails.search}">
                 Buscar
